@@ -65,7 +65,8 @@ function M.new(src)
     nvim_id = bit.band(bit.bxor(pid, bit.rshift(pid, 5), bit.rshift(pid, NVIM_ID_BITS)), 0x3FF)
   end
   -- interleave the nvim id and the image id
-  self.id = bit.bor(bit.lshift(nvim_id, 24 - NVIM_ID_BITS), _id)
+  -- Odd IDs are reserved for Snacks; advance through the full 24-bit space.
+  self.id = (bit.lshift(nvim_id, 24 - NVIM_ID_BITS) + _id * 2) % 0x1000000 + 1
   self.placements = {}
 
   self:run()
