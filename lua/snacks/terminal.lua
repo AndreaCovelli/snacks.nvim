@@ -137,8 +137,13 @@ function M.open(cmd, opts)
 
   if auto_close then
     terminal:on("TermClose", function()
-      if type(vim.v.event) == "table" and vim.v.event.status ~= 0 then
-        Snacks.notify.error("Terminal exited with code " .. vim.v.event.status .. ".\nCheck for any errors.")
+      local status = type(vim.v.event) == "table" and vim.v.event.status or 0
+      -- -1 means the terminal buffer was deleted; BufWipeout handles the cleanup
+      if status == -1 then
+        return
+      end
+      if status ~= 0 then
+        Snacks.notify.error("Terminal exited with code " .. status .. ".\nCheck for any errors.")
         return
       end
       terminal:close()
